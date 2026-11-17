@@ -182,8 +182,8 @@ Modal(
 ## Safe static files
 
 `fast_app()` always adds a `/{fname:path}.{ext:static}` route that serves the
-working directory (the repo root) for ~70 extensions and follows `..`, so
-`.env`, `.db`, `.py` and similar files can be downloaded. Call once after
+working directory (the repo root) for ~50 extensions (`.yaml`, `.txt`, `.csv`, `.zip`...) and follows `..`, so
+those files can be downloaded. Call once after
 `fast_app()`:
 
 ```python
