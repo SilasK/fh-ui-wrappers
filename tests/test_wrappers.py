@@ -203,3 +203,24 @@ def test_issue_bundle_admin_label_is_backwards_compatible(tmp_path):
 def test_checkbox_hidden_field():
     markup = html(Checkbox(name="paid", label="Payé", include_hidden=True))
     assert 'type="hidden"' in markup
+
+
+def test_serve_static_safely_blocks_traversal_and_default_route(tmp_path, monkeypatch):
+    from fasthtml.common import fast_app
+    from starlette.testclient import TestClient
+
+    from fh_ui_wrappers import serve_static_safely
+
+    (tmp_path / "static").mkdir()
+    (tmp_path / "static" / "ok.txt").write_text("fine")
+    (tmp_path / "secret.txt").write_text("secret")
+    monkeypatch.chdir(tmp_path)
+
+    app, _rt = fast_app()
+    serve_static_safely(app, "static")
+    client = TestClient(app)
+
+    assert client.get("/static/ok.txt").text == "fine"
+    assert client.get("/static/../secret.txt").status_code == 404
+    assert client.get("/static/%2e%2e/secret.txt").status_code == 404
+    assert client.get("/secret.txt").status_code == 404

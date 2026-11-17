@@ -28,6 +28,11 @@ from .debug_overlay import (
     session_reporter,
 )
 from .forms import Checkbox, CheckboxRow, Dropdown, Label
+from .static import (
+    DEFAULT_STATIC_ROUTE,
+    remove_default_static_route,
+    serve_static_safely,
+)
 from .overlays import (
     PHOTO_OVERLAY_SCRIPT,
     Modal,
@@ -45,6 +50,7 @@ __all__ = [
     "Checkbox",
     "CheckboxRow",
     "DEBUG_OVERLAY_STYLE",
+    "DEFAULT_STATIC_ROUTE",
     "Dropdown",
     "IconButton",
     "Label",
@@ -62,7 +68,9 @@ __all__ = [
     "debug_overlay_script",
     "photo_overlay_script",
     "photo_thumb",
+    "remove_default_static_route",
     "recent_log_tail",
     "recent_server_log",
+    "serve_static_safely",
     "session_reporter",
 ]

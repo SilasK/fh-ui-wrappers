@@ -14,6 +14,7 @@ is a reference library, not a released package.
 | `buttons.py` | `Button`, `IconButton`, `LinkButton`, `NavLink` |
 | `forms.py` | `Label`, `Dropdown`, `Checkbox`, `CheckboxRow` |
 | `overlays.py` | `Modal`, `ModalTrigger`, `photo_thumb`, `photo_overlay_script` |
+| `static.py` | `serve_static_safely`, `remove_default_static_route` |
 | `debug_overlay.py` | in-page "BUG" reporter: client assets + issue bundle writer |
 
 ## Install
@@ -176,6 +177,20 @@ Modal(
     modal_id="plan-modal",
     footer=ModalCloseButton("Annuler"),
 )
+```
+
+## Safe static files
+
+`fast_app()` always adds a `/{fname:path}.{ext:static}` route that serves the
+working directory (the repo root) for ~70 extensions and follows `..`, so
+`.env`, `.db`, `.py` and similar files can be downloaded. Call once after
+`fast_app()`:
+
+```python
+from fh_ui_wrappers import serve_static_safely
+
+app, rt = fast_app(...)
+serve_static_safely(app, "static")   # serves /static/* only, 404 on escapes
 ```
 
 ### Debug overlay (issue reporter)
