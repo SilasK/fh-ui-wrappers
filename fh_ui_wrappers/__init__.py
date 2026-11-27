@@ -27,6 +27,7 @@ from .debug_overlay import (
     recent_server_log,
     session_reporter,
 )
+from .static_files import confine_path, register_static_route, remove_default_static_route
 from .forms import Checkbox, CheckboxRow, Dropdown, Label
 from .overlays import (
     PHOTO_OVERLAY_SCRIPT,
@@ -55,6 +56,7 @@ __all__ = [
     "ModalTrigger",
     "NavLink",
     "PHOTO_OVERLAY_SCRIPT",
+    "confine_path",
     "create_issue_bundle",
     "debug_overlay_enabled",
     "debug_overlay_headers",
@@ -64,5 +66,7 @@ __all__ = [
     "photo_thumb",
     "recent_log_tail",
     "recent_server_log",
+    "remove_default_static_route",
+    "register_static_route",
     "session_reporter",
 ]

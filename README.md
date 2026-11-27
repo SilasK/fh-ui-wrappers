@@ -14,6 +14,7 @@ is a reference library, not a released package.
 | `buttons.py` | `Button`, `IconButton`, `LinkButton`, `NavLink` |
 | `forms.py` | `Label`, `Dropdown`, `Checkbox`, `CheckboxRow` |
 | `overlays.py` | `Modal`, `ModalTrigger`, `photo_thumb`, `photo_overlay_script` |
+| `static_files.py` | `register_static_route`, `confine_path`: static serving that cannot escape its directory |
 | `debug_overlay.py` | in-page "BUG" reporter: client assets + issue bundle writer |
 
 ## Install
@@ -234,3 +235,23 @@ behaviourally identical; names and docstrings were cleaned up for reuse.
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+
+## Safe static files
+
+`fast_app(static_path="dir")` does not confine requests to `dir`: FastHTML builds
+`FileResponse(f"{static_path}/{fname}.{ext}")` directly, so
+`/..%2fconfig.yaml` returns a file outside the folder (found on a live blog,
+where it also returned a token file under `~/.config`). Use this instead:
+
+```python
+from fh_ui_wrappers import register_static_route
+
+app, rt = fast_app()   # static_path=None does NOT disable the default route
+register_static_route(app, "static", prefix="/static")
+# register before catch-all routes like "/{slug:path}"
+```
+
+`register_static_route` also removes the unconfined route `fast_app()` adds (it serves from the
+working directory even with `static_path=None`). `confine_path(root, fname)` resolves the path and returns it only if it is an
+existing file below `root`. Symlinks that point outside are rejected too.
