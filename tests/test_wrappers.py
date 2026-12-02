@@ -203,3 +203,23 @@ def test_issue_bundle_admin_label_is_backwards_compatible(tmp_path):
 def test_checkbox_hidden_field():
     markup = html(Checkbox(name="paid", label="Payé", include_hidden=True))
     assert 'type="hidden"' in markup
+
+
+def test_radio_is_crisp_and_grouped():
+    from fh_ui_wrappers import Radio, RadioRow
+
+    markup = html(Radio(name="mode", value="auto", label="Auto", checked=True))
+    assert 'type="radio"' in markup and 'name="mode"' in markup
+    assert "fhui-radio" in markup and "checked" in markup
+    assert "disabled" in html(Radio(name="m", value="x", disabled=True))
+    row = html(RadioRow("mode", "manual", "Manual", description="Each one"))
+    assert "Each one" in row and "fhui-radio" in row
+
+
+def test_form_controls_style_has_chevron_and_radio_rules():
+    from fh_ui_wrappers import form_controls_style
+
+    css = html(form_controls_style())
+    assert "<style>" in css
+    assert "uk-select .uk-input-fake::after" in css
+    assert ".fhui-radio:checked::before" in css

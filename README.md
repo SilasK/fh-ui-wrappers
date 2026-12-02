@@ -12,7 +12,7 @@ is a reference library, not a released package.
 | Module | Helpers |
 | --- | --- |
 | `buttons.py` | `Button`, `IconButton`, `LinkButton`, `NavLink` |
-| `forms.py` | `Label`, `Dropdown`, `Checkbox`, `CheckboxRow` |
+| `forms.py` | `Label`, `Dropdown`, `Checkbox`, `CheckboxRow`, `Radio`, `RadioRow`, `form_controls_style` |
 | `overlays.py` | `Modal`, `ModalTrigger`, `photo_thumb`, `photo_overlay_script` |
 | `static_files.py` | `register_static_route`, `confine_path`: static serving that cannot escape its directory |
 | `debug_overlay.py` | in-page "BUG" reporter: client assets + issue bundle writer |
@@ -255,3 +255,17 @@ register_static_route(app, "static", prefix="/static")
 `register_static_route` also removes the unconfined route `fast_app()` adds (it serves from the
 working directory even with `static_path=None`). `confine_path(root, fname)` resolves the path and returns it only if it is an
 existing file below `root`. Symlinks that point outside are rejected too.
+
+## Dropdown chevron and radios
+
+Add `form_controls_style()` once to the page headers. It draws the dropdown
+chevron (MonsterUI's `uk-select` shows none in some builds) and styles `Radio`
+with vector borders, so it stays crisp at any pixel density:
+
+```python
+from fh_ui_wrappers import Radio, RadioRow, form_controls_style
+
+hdrs = (*theme_headers, form_controls_style())
+Radio(name="mode", value="auto", label="Automatic", checked=True)
+RadioRow("mode", "manual", "Manual", description="Approve each request")
+```

@@ -19,14 +19,86 @@ from collections.abc import Mapping
 from fasthtml.common import (
     Div,
     Hidden,
+    Input as _Input,
     Label as _Label,
     Option,
     Select as _NativeSelect,
     Span,
+    Style,
 )
 from monsterui.all import CheckboxX as _CheckboxX
 from monsterui.all import LabelSelect as _MLabelSelect
 from monsterui.all import Select as _MSelect
+
+
+FORM_CONTROLS_CSS = """
+/* fh-ui-wrappers: dropdown chevron and crisp radios. */
+uk-select .uk-input-fake {
+  position: relative;
+  padding-right: 2.25rem;
+  text-align: left;
+}
+uk-select .uk-input-fake::after {
+  content: "";
+  position: absolute;
+  right: 0.9rem;
+  top: 50%;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-top: -0.35rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  opacity: 0.55;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+.fhui-radio {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  display: inline-grid;
+  place-content: center;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+  background: #fff none !important;
+  border: 1.5px solid #c9c2b4;
+  border-radius: 9999px;
+  cursor: pointer;
+}
+.fhui-radio::before {
+  content: "";
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 9999px;
+  background: var(--fhui-accent, #ea580c);
+  transform: scale(0);
+  transition: transform 0.12s ease-in-out;
+}
+.fhui-radio:checked {
+  border-color: var(--fhui-accent, #ea580c);
+}
+.fhui-radio:checked::before {
+  transform: scale(1);
+}
+.fhui-radio:focus-visible {
+  outline: 2px solid var(--fhui-accent, #ea580c);
+  outline-offset: 2px;
+}
+.fhui-radio:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+"""
+
+
+def form_controls_style():
+    """A ``<style>`` element with the dropdown chevron and radio styles.
+
+    Add it once to the page headers (``hdrs=``). The CSS uses vector borders
+    only, so it stays crisp at any zoom or pixel density.
+    """
+    return Style(FORM_CONTROLS_CSS)
 
 
 def Label(*c, cls="", **kwargs):
@@ -289,3 +361,55 @@ def CheckboxRow(
     if extra is None:
         return row
     return Div(row, extra, cls=cls or "flex items-center justify-between gap-3 py-1")
+
+
+def Radio(
+    *,
+    name=None,
+    value="",
+    checked=False,
+    label=None,
+    disabled=False,
+    cls="",
+    label_cls=None,
+    **kwargs,
+):
+    """A crisp radio button, optionally wrapped in a clickable label.
+
+    Needs :func:`form_controls_style` on the page. Radios sharing a ``name``
+    form one group.
+
+    Example:
+        >>> Radio(name="mode", value="auto", label="Automatic", checked=True)
+    """
+    classes = f"fhui-radio {cls}".strip()
+    box = _Input(
+        type="radio",
+        name=name,
+        value=value,
+        checked=True if checked else None,
+        disabled=True if disabled else None,
+        cls=classes,
+        **kwargs,
+    )
+    if label is None:
+        return box
+    return Label(
+        box,
+        label,
+        cls=label_cls or "flex items-center gap-2 cursor-pointer",
+    )
+
+
+def RadioRow(name, value, label, *, description=None, checked=False, disabled=False, cls="", **kwargs):
+    """Radio row with a title and an optional muted description line."""
+    text = Div(
+        Span(label, cls="font-medium"),
+        Span(description, cls="text-sm text-gray-500") if description else None,
+        cls="flex items-center gap-2",
+    )
+    return Label(
+        Radio(name=name, value=value, checked=checked, disabled=disabled, **kwargs),
+        text,
+        cls=f"flex items-center gap-2 cursor-pointer {cls}".strip(),
+    )
